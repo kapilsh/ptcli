@@ -1,45 +1,45 @@
-# torchcli
+# ptcli
 
 PyTorch's profiler traces and CUDA memory snapshots in the terminal: what is slow, what
 holds the memory, and why.
 
 ```
-torchcli trace.json.gz      # torch.profiler: is the GPU busy, what kept it waiting, which of your functions cost the most
-torchcli snap.pickle        # torch.cuda.memory._dump_snapshot(): who holds the memory, what is fragmented, why it went OOM
+ptcli trace.json.gz      # torch.profiler: is the GPU busy, what kept it waiting, which of your functions cost the most
+ptcli snap.pickle        # torch.cuda.memory._dump_snapshot(): who holds the memory, what is fragmented, why it went OOM
 ```
 
-`torchcli FILE` works out which it is and prints a summary whose findings name the next
+`ptcli FILE` works out which it is and prints a summary whose findings name the next
 command to run. A 2.7 GB trace takes 1.3 s, a million-event snapshot 0.5 s.
 
 It is made for people and for agents alike. On a terminal it draws colour and bars, and
-`torchcli tui FILE` is a timeline to look around in; piped, it prints plain text with every
+`ptcli tui FILE` is a timeline to look around in; piped, it prints plain text with every
 name whole, and `--json` gives every number. Nothing in a file is ever executed: the
 pickle reader knows only values, and refuses anything that would build an object.
 
-![torchcli tui on a trace: CPU threads above and the GPU below, a kernel chosen and another under the mouse](docs/perf-tui-timeline.png)
+![ptcli tui on a trace: CPU threads above and the GPU below, a kernel chosen and another under the mouse](docs/perf-tui-timeline.png)
 
-![torchcli tui on a snapshot: every allocation over a leaking training run, stacked as made, reserved drawn over](docs/mem-tui-timeline.png)
+![ptcli tui on a snapshot: every allocation over a leaking training run, stacked as made, reserved drawn over](docs/mem-tui-timeline.png)
 
 It is the terminal side of two web viewers, [perfview](https://github.com/kapilsh/perfview)
 and [memory viz](https://github.com/kapilsh/memory_viz), and reads files with the same
 models. It replaces `perfview-cli` and `memory-viz-cli`: `perfview X` is now
-`torchcli perf X`, and `memviz X` is `torchcli mem X`.
+`ptcli perf X`, and `memviz X` is `ptcli mem X`.
 
 ## Install
 
 ```
-cargo install --git https://github.com/kapilsh/torchcli
+cargo install --git https://github.com/kapilsh/ptcli
 ```
 
-That puts `torchcli` in `~/.cargo/bin`. It needs Rust 1.88 or later ([rustup.rs](https://rustup.rs)).
+That puts `ptcli` in `~/.cargo/bin`. It needs Rust 1.88 or later ([rustup.rs](https://rustup.rs)).
 
 ## Commands
 
-`torchcli perf` has the commands for traces, `torchcli mem` those for snapshots. Leave that
-word out and the file decides: `torchcli tui FILE`, `torchcli kernels FILE`. Files may be
+`ptcli perf` has the commands for traces, `ptcli mem` those for snapshots. Leave that
+word out and the file decides: `ptcli tui FILE`, `ptcli kernels FILE`. Files may be
 gzip or zstd; `-` is standard input. Every command takes `--json`.
 
-### `torchcli perf`: profiler traces
+### `ptcli perf`: profiler traces
 
 Kineto's Chrome trace JSON, and cuspy's Perfetto `.pftrace`.
 
@@ -61,7 +61,7 @@ Any table can be narrowed to `--step 3`, `--range 'forward'` (record_function ra
 or `--window 10ms..25ms`. Times are from the start of the trace. Every row has an event id
 (`#16935`) that `show` explains.
 
-![torchcli on sync.json.gz: GPU use, steps, the costliest kernels and ops, which functions the GPU time came from, idle gaps, and a finding](docs/perf-summary.png)
+![ptcli on sync.json.gz: GPU use, steps, the costliest kernels and ops, which functions the GPU time came from, idle gaps, and a finding](docs/perf-summary.png)
 
 The finding points at line 339 of the script that made the trace:
 `[p.norm().item() for p in model.parameters()]`, a sync for every parameter.
@@ -69,7 +69,7 @@ The finding points at line 339 of the script that made the trace:
 `diff` compares per step, so runs of different lengths compare. Here, eager against
 `torch.compile` of the same model:
 
-![torchcli diff kineto.json.gz compiled.json.gz: step time, GPU use and copies before and after, and the kernels and ops that changed most](docs/perf-diff.png)
+![ptcli diff kineto.json.gz compiled.json.gz: step time, GPU use and copies before and after, and the kernels and ops that changed most](docs/perf-diff.png)
 
 **What `blame` charges.** For each kernel, the launch that queued it, and the Python stack at
 that moment: the innermost function that is not in torch, an installed package, a downloaded
@@ -79,7 +79,7 @@ autograd's thread, which has no Python; they are charged to the function that ra
 op they belong to, marked `(backward)`. This needs a trace recorded `with_stack=True`; without
 it, `blame` falls back to the op your code called.
 
-### `torchcli mem`: memory snapshots
+### `ptcli mem`: memory snapshots
 
 ```python
 torch.cuda.memory._record_memory_history(max_entries=100_000)
@@ -111,24 +111,24 @@ Every command takes `--device N` and `--pool` (an id like `1,0`, a name from
 `_set_memory_metadata({"pool": …})`, or a kind: `graph`, `mempool`, `default`), and then
 counts that pool alone. Events are numbered from 0 in trace order (`#N`); addresses are hex.
 
-![torchcli on 12-cuda-graphs.pickle: the numbers at the snapshot, memory over the trace, three pools, who holds it, and two findings](docs/mem-summary.png)
+![ptcli on 12-cuda-graphs.pickle: the numbers at the snapshot, memory over the trace, three pools, who holds it, and two findings](docs/mem-summary.png)
 
 `timeline` finds the peak and says what was alive then, which is usually the question when a
 run OOMs. Here, a training loop that appends every step's output to a list. The live-tensor
 series is what the tensors asked for: the trace records requested sizes, not rounded blocks.
 
-![torchcli timeline 07-leak.pickle: the series over the trace, the peaks, and what was alive at the peak by source](docs/mem-timeline.png)
+![ptcli timeline 07-leak.pickle: the series over the trace, the peaks, and what was alive at the peak by source](docs/mem-timeline.png)
 
 `history` rebuilds the allocator's state at any event from the snapshot alone, by undoing the
 trace back from it. It starts at the last OOM, if there is one, and says which of three ways it
 failed: a big enough free block existed but in another pool or on another stream; enough was
 free but in pieces; or the cache was nearly empty and the card was full.
 
-![torchcli history 04-oom.pickle: the OOM, why it failed, and the segments as they stood then](docs/mem-history.png)
+![ptcli history 04-oom.pickle: the OOM, why it failed, and the segments as they stood then](docs/mem-history.png)
 
 ## The TUI
 
-`torchcli tui FILE`. `?` lists every key; tabs are the number keys or a click.
+`ptcli tui FILE`. `?` lists every key; tabs are the number keys or a click.
 
 **On a trace**, the CPU threads are on top, the main thread first, and the GPU streams keep
 their place below a rule while the CPU rows scroll. The tabs are Timeline, History (every event
@@ -174,10 +174,10 @@ state right after it) and Structure.
   Traces: `gpu-idle`, `host-sync`, `small-kernels`, `pageable-copy`, `slow-step`,
   `exposed-comm`, `out-of-memory`, `profiler-overhead`. Snapshots: `oom`, `fragmentation`,
   `idle-reserved`, `rounding-waste`, `small-pool`, `private-pools`, `healthy`.
-- `torchcli diff before.json.gz after.json.gz --json` is the check after a change.
+- `ptcli diff before.json.gz after.json.gz --json` is the check after a change.
 - Errors are one sentence on stderr, and exit code 2.
-- [`skills/torchcli/SKILL.md`](skills/torchcli/SKILL.md) teaches an agent to record a trace or a
-  snapshot and work through it. For Claude Code: `cp -r skills/torchcli ~/.claude/skills/`.
+- [`skills/ptcli/SKILL.md`](skills/ptcli/SKILL.md) teaches an agent to record a trace or a
+  snapshot and work through it. For Claude Code: `cp -r skills/ptcli ~/.claude/skills/`.
 
 ## Is it right?
 
@@ -190,7 +190,7 @@ Every number is checked against an answer that is not ours. `cargo test`, for tr
 | `blame --by op` | the op Kineto's External id names for each kernel |
 | What a wait on a CUDA event waited for | the call the profiler names, and that the work ended before the wait did |
 | `.pftrace` reading | the JSON export of the same capture, to the nanosecond |
-| Nothing left out | a count of every record in the file (`torchcli perf info`) |
+| Nothing left out | a count of every record in the file (`ptcli perf info`) |
 
 and for snapshots, recorded on an RTX 4090 with torch 2.8 beside what torch said then
 (`tests/fixtures/mem/w-*.witness.json`):
@@ -215,7 +215,7 @@ Three scripts check whole files against other programs, and agree on every sampl
 The known differences from `key_averages()` and Perfetto are perfview's, and are listed in
 [its README](https://github.com/kapilsh/perfview#is-it-right). One number differs from memory
 viz's Overview on purpose: with `expandable_segments:True` memory is mapped with `segment_map`,
-which the Overview's "peak reserved" does not count. `torchcli` counts it, and agrees with torch.
+which the Overview's "peak reserved" does not count. `ptcli` counts it, and agrees with torch.
 
 ## Is it fast?
 
@@ -223,10 +223,10 @@ On a 13th Gen i9-13900K (32 threads), from the file to the answer:
 
 | | |
 |---|---|
-| `torchcli info`, a 2.7 GB trace (8.8 million events) | 0.9 s |
-| `torchcli`, the same: everything | 1.3 s |
-| `torchcli`, a 320 MB trace | 0.23 s |
-| `torchcli`, a snapshot of 1M events (151 MB) | 0.51 s, 574 MB of memory |
+| `ptcli info`, a 2.7 GB trace (8.8 million events) | 0.9 s |
+| `ptcli`, the same: everything | 1.3 s |
+| `ptcli`, a 320 MB trace | 0.23 s |
+| `ptcli`, a snapshot of 1M events (151 MB) | 0.51 s, 574 MB of memory |
 | perfview in a browser, to open the 2.7 GB trace | 3.7 s |
 | Perfetto's UI, to open it | 24.8 s |
 

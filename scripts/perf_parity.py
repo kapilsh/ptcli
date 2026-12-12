@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""Check that `torchcli perf` reads traces exactly as perfview (the web viewer) does.
+"""Check that `ptcli perf` reads traces exactly as perfview (the web viewer) does.
 
     cargo build --release && uv run scripts/perf_parity.py TRACE...
 
@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PV = os.environ.get("PERFVIEW_DIR", os.path.join(HERE, "..", "..", "perfview"))
-CLI = os.environ.get("TORCHCLI", os.path.join(HERE, "..", "target", "release", "torchcli"))
+CLI = os.environ.get("PTCLI", os.path.join(HERE, "..", "target", "release", "ptcli"))
 
 
 def lines(cmd, cwd=None):

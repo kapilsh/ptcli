@@ -5,14 +5,14 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use anyhow::Result;
+use ptcli::mem::Snapshot;
+use ptcli::mem::analysis::{self, Finding, Tone, View};
+use ptcli::mem::format::{addr, bytes, count, duration, pct};
+use ptcli::mem::frames;
+use ptcli::mem::snapshot::{Group, PoolKind, Segment, State};
+use ptcli::mem::structure::{self, NodeKind};
+use ptcli::mem::timeline::{self, Mode, Model};
 use serde_json::{Value, json};
-use torchcli::mem::Snapshot;
-use torchcli::mem::analysis::{self, Finding, Tone, View};
-use torchcli::mem::format::{addr, bytes, count, duration, pct};
-use torchcli::mem::frames;
-use torchcli::mem::snapshot::{Group, PoolKind, Segment, State};
-use torchcli::mem::structure::{self, NodeKind};
-use torchcli::mem::timeline::{self, Mode, Model};
 
 use super::{Out, Scope, SegSort, arg, ev_id, header, scope_args, view_json};
 use crate::cli::ui::{BLUE, CYAN, Cell, DIM, GREEN, MAGENTA, RED, Table, YELLOW, left, pairs, right, spark};
@@ -32,12 +32,12 @@ pub fn next(f: &Finding, path: &Path, s: &Snapshot, v: View) -> String {
     let file = arg(path);
     let sc = scope_args(v, s);
     match f.rule {
-        "oom" => format!("torchcli mem history {file}{sc} --at {}", f.event.map_or("oom".into(), |e| e.to_string())),
-        "fragmentation" | "idle-reserved" => format!("torchcli mem segments {file}{sc} --fragmented --sort free"),
-        "rounding-waste" => format!("torchcli mem allocations {file}{sc}"),
-        "small-pool" => format!("torchcli mem segments {file}{sc} --sort size"),
-        "private-pools" => format!("torchcli mem pools {file}{sc}"),
-        _ => format!("torchcli mem timeline {file}{sc}"),
+        "oom" => format!("ptcli mem history {file}{sc} --at {}", f.event.map_or("oom".into(), |e| e.to_string())),
+        "fragmentation" | "idle-reserved" => format!("ptcli mem segments {file}{sc} --fragmented --sort free"),
+        "rounding-waste" => format!("ptcli mem allocations {file}{sc}"),
+        "small-pool" => format!("ptcli mem segments {file}{sc} --sort size"),
+        "private-pools" => format!("ptcli mem pools {file}{sc}"),
+        _ => format!("ptcli mem timeline {file}{sc}"),
     }
 }
 
@@ -275,11 +275,7 @@ pub fn summary_view(o: &mut String, out: &Out, path: &Path, s: &Snapshot, v: Vie
     } else {
         o.push_str(&source_table(ui, s, blame, st.active, top));
         if blame.len() > top {
-            writeln!(
-                o,
-                "  {}",
-                ui.dim(&format!("… {} more: torchcli mem allocations {}{}", blame.len() - top, arg(path), scope_args(v, s)))
-            )?;
+            writeln!(o, "  {}", ui.dim(&format!("… {} more: ptcli mem allocations {}{}", blame.len() - top, arg(path), scope_args(v, s))))?;
         }
     }
 
@@ -645,7 +641,7 @@ fn seg_json(s: &Snapshot, v: View, g: &Segment) -> Value {
 
 // ---- pools -------------------------------------------------------------------------------
 
-fn pool_json(p: &torchcli::mem::snapshot::Pool) -> Value {
+fn pool_json(p: &ptcli::mem::snapshot::Pool) -> Value {
     json!({
         "pool": p.key.to_string(), "kind": p.kind.name(), "label": p.label, "name": p.name,
         "origin": p.origin, "evidence": p.evidence,
@@ -681,7 +677,7 @@ fn pool_table(ui: &crate::cli::ui::Ui, v: View) -> String {
 pub fn pools(out: &Out, path: &Path, s: &Snapshot, scope: &Scope) -> Result<()> {
     let (d, only) = scope.pick(s)?;
     let v = View { d, pool: None };
-    let list: Vec<&torchcli::mem::snapshot::Pool> = match only {
+    let list: Vec<&ptcli::mem::snapshot::Pool> = match only {
         Some(p) => vec![p],
         None => d.pools.iter().collect(),
     };

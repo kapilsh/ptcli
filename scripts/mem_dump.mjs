@@ -2,7 +2,7 @@
 //
 //     MEMORY_VIZ_DIR=../memory_viz node scripts/mem_dump.mjs SNAPSHOT
 //
-// Prints exactly what `torchcli mem dump SNAPSHOT` prints, from the web viewer's own
+// Prints exactly what `ptcli mem dump SNAPSHOT` prints, from the web viewer's own
 // src/lib, so scripts/mem_parity.py can compare the two. It imports nothing but
 // those modules, which need no npm install.
 

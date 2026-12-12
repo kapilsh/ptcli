@@ -306,7 +306,7 @@ pub fn unpickle(buf: &[u8], a: &mut Arena) -> Result<Val> {
             _ => {
                 if UNSAFE.contains(&op) {
                     bail!(
-                        "pickle opcode 0x{op:x} at byte {} builds a Python object. This file is not a plain memory snapshot, and torchcli will not execute it.",
+                        "pickle opcode 0x{op:x} at byte {} builds a Python object. This file is not a plain memory snapshot, and ptcli will not execute it.",
                         i - 1
                     );
                 }

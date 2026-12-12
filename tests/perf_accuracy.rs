@@ -9,17 +9,17 @@ use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::PathBuf;
 
+use ptcli::perf::Model;
+use ptcli::perf::analysis::By;
+use ptcli::perf::kinds::{g, k};
+use ptcli::perf::model::{TABLE_OPS, TABLE_RANGES, Windows};
 use serde_json::{Value, json};
-use torchcli::perf::Model;
-use torchcli::perf::analysis::By;
-use torchcli::perf::kinds::{g, k};
-use torchcli::perf::model::{TABLE_OPS, TABLE_RANGES, Windows};
 
 fn path(f: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/perf").join(f)
 }
 fn open(f: &str) -> Model {
-    torchcli::perf::load(&path(f)).unwrap()
+    ptcli::perf::load(&path(f)).unwrap()
 }
 fn raw(f: &str) -> Value {
     let mut s = Vec::new();
@@ -27,7 +27,7 @@ fn raw(f: &str) -> Value {
     serde_json::from_slice(&s).unwrap()
 }
 fn json_model(v: Value) -> Model {
-    torchcli::perf::load_bytes(serde_json::to_vec(&v).unwrap()).unwrap()
+    ptcli::perf::load_bytes(serde_json::to_vec(&v).unwrap()).unwrap()
 }
 fn x(cat: &str, name: &str, ts: f64, dur: f64, args: Value, pid: i64, tid: i64) -> Value {
     json!({"ph": "X", "cat": cat, "name": name, "pid": pid, "tid": tid, "ts": ts, "dur": dur, "args": args})
@@ -353,7 +353,7 @@ fn a_failed_allocation_says_so() {
         .unwrap()
         .iter()
         .filter(|e| e["name"] == "[OutOfMemory]")
-        .map(|e| format!("out of memory: {} asked for", torchcli::perf::format::bytes(e["args"]["Bytes"].as_f64().unwrap())))
+        .map(|e| format!("out of memory: {} asked for", ptcli::perf::format::bytes(e["args"]["Bytes"].as_f64().unwrap())))
         .collect();
     assert!(!want.is_empty());
     assert_eq!(m.out_of_memory().iter().map(|&i| m.short(i)).collect::<Vec<_>>(), want);
@@ -424,7 +424,7 @@ fn blame_by_op_is_the_op_kineto_says_launched_it() {
 fn a_time_printed_from_a_double_is_read_as_that_double() {
     // From cuspy's JSON of a warpdrive megakernel capture: its .pftrace has the
     // second at 84,212,665 ns. The digits say 665.5; the double they spell, 665.49.
-    let m = torchcli::perf::load_bytes(
+    let m = ptcli::perf::load_bytes(
         br#"{"traceEvents": [
         {"ph": "X", "cat": "cpu_op", "name": "a", "pid": 1, "tid": 1, "ts": 5651080913468.064, "dur": 1},
         {"ph": "X", "cat": "cpu_op", "name": "b", "pid": 1, "tid": 1, "ts": 5651080997680.7295, "dur": 1},
@@ -462,7 +462,7 @@ fn nesting_self_time_and_gpu_time() {
         x("kernel", "k", 100.0, 40.0, json!({"correlation": 7}), 0, 7),
     ]}));
     let all = Windows::all();
-    let ops: HashMap<String, torchcli::perf::model::Row> =
+    let ops: HashMap<String, ptcli::perf::model::Row> =
         m.cpu_stats(TABLE_OPS, &all).into_iter().map(|r| (m.names[r.id as usize].clone(), r)).collect();
     assert_eq!(ops["outer"].self_time, 30_000);
     assert_eq!(ops["inner"].self_time, 15_000);
@@ -487,8 +487,8 @@ fn read_in_parts_a_file_comes_out_exactly_as_it_does_whole() {
         })
         .collect();
     let text = serde_json::to_vec_pretty(&json!({"traceEvents": events, "traceName": "x"})).unwrap();
-    let whole = torchcli::perf::json::parse_in(&text, 1).unwrap();
-    let parts = torchcli::perf::json::parse_in(&text, 7).unwrap();
+    let whole = ptcli::perf::json::parse_in(&text, 1).unwrap();
+    let parts = ptcli::perf::json::parse_in(&text, 7).unwrap();
     assert_eq!(whole.ts, parts.ts);
     assert_eq!(whole.dur, parts.dur);
     assert_eq!(whole.refs, parts.refs);
@@ -507,14 +507,14 @@ fn read_in_parts_a_file_comes_out_exactly_as_it_does_whole() {
         })
         .collect();
     let text = serde_json::to_vec(&json!({"traceEvents": trick})).unwrap();
-    let fooled = torchcli::perf::json::parse_in(&text, 3).unwrap();
+    let fooled = ptcli::perf::json::parse_in(&text, 3).unwrap();
     assert_eq!(fooled.len(), 4);
-    assert_eq!(fooled.ts, torchcli::perf::json::parse_in(&text, 1).unwrap().ts);
+    assert_eq!(fooled.ts, ptcli::perf::json::parse_in(&text, 1).unwrap().ts);
 }
 
 #[test]
 fn epoch_timestamps_keep_their_nanoseconds() {
-    let m = torchcli::perf::load_bytes(
+    let m = ptcli::perf::load_bytes(
         br#"{"traceEvents":[{"ph":"X","cat":"cpu_op","name":"a","pid":1,"tid":1,"ts":1714879631846271.125,"dur":1},{"ph":"X","cat":"cpu_op","name":"b","pid":1,"tid":1,"ts":1714879631846273.250,"dur":1}]}"#.to_vec(),
     )
     .unwrap();
@@ -528,10 +528,10 @@ fn a_bare_array_a_truncated_file_and_things_that_are_not_traces() {
         &json!({"traceEvents": [x("cpu_op", "a", 1.0, 1.0, json!({}), 1, 1), x("cpu_op", "b", 3.0, 1.0, json!({}), 1, 1)]}),
     )
     .unwrap();
-    let cut = torchcli::perf::load_bytes(full.as_bytes()[..full.len() - 30].to_vec()).unwrap();
+    let cut = ptcli::perf::load_bytes(full.as_bytes()[..full.len() - 30].to_vec()).unwrap();
     assert_eq!(cut.n, 1);
     assert!(cut.warnings[0].contains("cut short"));
-    let err = |b: &[u8]| torchcli::perf::load_bytes(b.to_vec()).err().map(|e| e.to_string()).unwrap_or_default();
+    let err = |b: &[u8]| ptcli::perf::load_bytes(b.to_vec()).err().map(|e| e.to_string()).unwrap_or_default();
     assert!(err(br#"{"hello": 1}"#).contains("not a profiler trace"));
     assert!(err(b"hello").contains("not a PyTorch profiler trace"));
 }
@@ -539,16 +539,16 @@ fn a_bare_array_a_truncated_file_and_things_that_are_not_traces() {
 #[test]
 fn zstd_and_gzip_files_whatever_they_are_called() {
     let text = serde_json::to_vec(&json!({"traceEvents": [x("cpu_op", "a", 1.0, 1.0, json!({}), 1, 1)]})).unwrap();
-    let dir = std::env::temp_dir().join(format!("torchcli-perf-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ptcli-perf-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let gz = dir.join("a.trace");
     let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
     std::io::Write::write_all(&mut e, &text).unwrap();
     std::fs::write(&gz, e.finish().unwrap()).unwrap();
-    assert_eq!(torchcli::perf::load(&gz).unwrap().n, 1);
+    assert_eq!(ptcli::perf::load(&gz).unwrap().n, 1);
     let zs = dir.join("b.bin");
     std::fs::write(&zs, zstd::encode_all(&text[..], 3).unwrap()).unwrap();
-    assert_eq!(torchcli::perf::load(&zs).unwrap().n, 1);
+    assert_eq!(ptcli::perf::load(&zs).unwrap().n, 1);
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -575,5 +575,5 @@ fn steps_and_diff_add_up() {
     // A trace against itself changes nothing.
     let all = Windows::all();
     let k = m.kernel_stats(&all);
-    assert!(torchcli::perf::analysis::compare(&m, &k, 1.0, &m, &k, 1.0, |r| r.total).iter().all(|c| c.a == c.b && c.calls_a == c.calls_b));
+    assert!(ptcli::perf::analysis::compare(&m, &k, 1.0, &m, &k, 1.0, |r| r.total).iter().all(|c| c.a == c.b && c.calls_a == c.calls_b));
 }

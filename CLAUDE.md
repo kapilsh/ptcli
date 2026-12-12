@@ -1,7 +1,7 @@
-# torchcli
+# ptcli
 
-A command line tool for what PyTorch's recorders write: profiler traces (`torchcli perf`:
-Kineto's JSON, cuspy's `.pftrace`) and CUDA memory snapshots (`torchcli mem`: the pickle from
+A command line tool for what PyTorch's recorders write: profiler traces (`ptcli perf`:
+Kineto's JSON, cuspy's `.pftrace`) and CUDA memory snapshots (`ptcli mem`: the pickle from
 `torch.cuda.memory._dump_snapshot()`, or the same as JSON). Its readers are people at a
 terminal and agents reading pipes, so both kinds of output matter equally.
 
@@ -52,7 +52,7 @@ are counted.
   torch reported when each `w-*` snapshot was taken; `tests/mem_unpickle.rs` against Python's
   `pickle`. No tolerances to make a mismatch pass: find the reason.
 - **Same models as the viewers.** The parity scripts must print `ok` for every file. A reading
-  bug is fixed in both repos, with a test in each. Where torchcli differs on purpose, the
+  bug is fixed in both repos, with a test in each. Where ptcli differs on purpose, the
   README says so.
 - **A check must be able to fail.** When adding one, break the code it guards and watch it fail.
 - **Nothing is dropped silently.** `info` counts every record. A snapshot that wrapped its ring
@@ -61,7 +61,7 @@ are counted.
   Columns, not structs per event. In the TUI a frame costs what is on screen.
 - **No rayon inside a `OnceLock` initializer** (see `perf/model.rs`, `Cache`). A worker that
   blocks on the lock can starve the work that fills it, and the tests hang.
-- **What we suggest has to run.** Every "→ torchcli …" is pasted into shells: name the group,
+- **What we suggest has to run.** Every "→ ptcli …" is pasted into shells: name the group,
   put the file through `cli::arg`, and write an event as `2209`, as `#2209` is a comment to a
   shell. `tests/cli.rs` runs them all.
 - **`source::kind` only says what it is sure of**, as `perf` and `mem` refuse a file on its

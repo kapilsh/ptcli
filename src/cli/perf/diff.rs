@@ -3,11 +3,11 @@
 use std::path::Path;
 
 use anyhow::Result;
+use ptcli::perf::Model;
+use ptcli::perf::analysis::{Change, compare};
+use ptcli::perf::format::{delta, pct, time};
+use ptcli::perf::model::{TABLE_OPS, Windows};
 use serde_json::json;
-use torchcli::perf::Model;
-use torchcli::perf::analysis::{Change, compare};
-use torchcli::perf::format::{delta, pct, time};
-use torchcli::perf::model::{TABLE_OPS, Windows};
 
 use super::{Out, us};
 use crate::cli::ui::{Cell, DIM, GREEN, RED, Table, left, right};

@@ -1,4 +1,4 @@
-//! The caching allocator's structure as a graph, for `torchcli mem structure`.
+//! The caching allocator's structure as a graph, for `ptcli mem structure`.
 //!
 //! Reserved memory is held in layers, and each narrows which free bytes a
 //! request can reach:

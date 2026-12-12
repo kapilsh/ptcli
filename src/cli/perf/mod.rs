@@ -1,4 +1,4 @@
-//! `torchcli perf`: what can be asked of a profiler trace, and how answers are printed.
+//! `ptcli perf`: what can be asked of a profiler trace, and how answers are printed.
 
 pub mod diff;
 pub mod events;
@@ -9,11 +9,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
 use clap::{Args, Subcommand, ValueEnum};
+use ptcli::perf::Model;
+use ptcli::perf::format::{count, parse_time, time};
+use ptcli::perf::model::Windows;
 use regex::Regex;
 use serde_json::{Value, json};
-use torchcli::perf::Model;
-use torchcli::perf::format::{count, parse_time, time};
-use torchcli::perf::model::Windows;
 
 pub use super::{Out, arg};
 
@@ -23,7 +23,7 @@ Reads what torch.profiler writes: Kineto's Chrome trace JSON (.json, .json.gz,
 .json.zst) and cuspy's Perfetto .pftrace. Every number is held to an outside
 witness: PyTorch's key_averages(), the links in the file, and Perfetto's engine.
 
-Start with `torchcli perf TRACE`, which is `torchcli perf summary TRACE`. Times are
+Start with `ptcli perf TRACE`, which is `ptcli perf summary TRACE`. Times are
 from the start of the trace; units are written out (12ms, 3.5us, 2s; a bare number
 is µs).";
 
@@ -254,7 +254,7 @@ pub fn run(out: &Out, cmd: Cmd) -> Result<()> {
 }
 
 fn load(path: &Path) -> Result<Model> {
-    torchcli::perf::load(path).map_err(|e| super::at_path(path, e))
+    ptcli::perf::load(path).map_err(|e| super::at_path(path, e))
 }
 
 /// Microseconds, as JSON.
@@ -298,7 +298,7 @@ impl Scope {
         if let Some(r) = &self.range {
             let re = regex(r)?;
             let mut w = vec![];
-            for t in m.tracks.iter().filter(|t| t.group == torchcli::perf::kinds::g::ANNOTATION) {
+            for t in m.tracks.iter().filter(|t| t.group == ptcli::perf::kinds::g::ANNOTATION) {
                 for i in t.lo as usize..t.hi as usize {
                     if re.is_match(m.name_of(i)) {
                         w.push((m.ts[i], m.end(i)));
@@ -328,8 +328,8 @@ impl Scope {
 /// One line saying what was read.
 pub fn header(out: &Out, path: &Path, m: &Model) -> String {
     let what = match m.format {
-        torchcli::perf::sniff::Format::Json => "Kineto JSON",
-        torchcli::perf::sniff::Format::Pftrace => "cuspy .pftrace",
+        ptcli::perf::sniff::Format::Json => "Kineto JSON",
+        ptcli::perf::sniff::Format::Pftrace => "cuspy .pftrace",
     };
     let mut bits = vec![what.to_owned(), time(m.span), format!("{} events", count(m.n as u64))];
     let s = m.steps().len();

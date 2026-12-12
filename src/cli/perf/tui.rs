@@ -12,6 +12,11 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
+use ptcli::perf::Model;
+use ptcli::perf::analysis::By;
+use ptcli::perf::format::{count, pct, time};
+use ptcli::perf::kinds::{GROUP_LABEL, KIND_LABEL, g, is_gpu_work, is_launch, k};
+use ptcli::perf::model::{Row, TABLE_OPS, Windows, lower_bound};
 use ratatui::crossterm::event::{
     self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent,
     MouseEventKind,
@@ -23,11 +28,6 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Cell as TCell, Paragraph, Row as TRow, Table, TableState, Tabs, Wrap};
 use ratatui::{DefaultTerminal, Frame};
 use regex::Regex;
-use torchcli::perf::Model;
-use torchcli::perf::analysis::By;
-use torchcli::perf::format::{count, pct, time};
-use torchcli::perf::kinds::{GROUP_LABEL, KIND_LABEL, g, is_gpu_work, is_launch, k};
-use torchcli::perf::model::{Row, TABLE_OPS, Windows, lower_bound};
 
 const TABS: [&str; 5] = ["Timeline", "History", "Kernels", "Ops", "Blame"];
 const TIMELINE: usize = 0;
@@ -62,7 +62,7 @@ struct App<'a> {
     screen: Vec<(u16, usize)>,
     kernels: Vec<Row>,
     ops: Vec<Row>,
-    blame: Vec<torchcli::perf::analysis::Blame>,
+    blame: Vec<ptcli::perf::analysis::Blame>,
     tables: [TableState; 3],
     search: Option<Regex>,
     typing: Option<String>,
@@ -541,7 +541,7 @@ impl<'a> App<'a> {
                 items.push((format!("Zoom to what it is in: {}", m.short(p)), Act::Zoom(p)));
             }
             items.push((format!("Highlight every {}", m.short(e)), Act::Highlight(format!("^{}$", regex::escape(m.name_of(e))))));
-            items.push((format!("Copy: torchcli perf show … {e}"), Act::Copy(format!("torchcli perf show {} {e}", self.path))));
+            items.push((format!("Copy: ptcli perf show … {e}"), Act::Copy(format!("ptcli perf show {} {e}", self.path))));
             items.push(("Copy its name".into(), Act::Copy(m.name_of(e).to_owned())));
         }
         if self.search.is_some() {

@@ -36,7 +36,7 @@ pub use snapshot::Snapshot;
 pub fn load(path: &Path) -> Result<Snapshot> {
     let bytes = source::read(path)?;
     if source::kind(&bytes) == Some(Kind::Trace) {
-        bail!("this is a profiler trace, not a memory snapshot: read it with `torchcli perf`");
+        bail!("this is a profiler trace, not a memory snapshot: read it with `ptcli perf`");
     }
     snapshot::parse(&bytes)
 }

@@ -279,7 +279,7 @@ pub struct Device {
 }
 
 /// What was in the file: every record counted, and every key seen, so that
-/// nothing the reader passes over goes unnoticed (`torchcli mem info`).
+/// nothing the reader passes over goes unnoticed (`ptcli mem info`).
 #[derive(Clone, Debug, Default)]
 pub struct Tally {
     pub top: Vec<(String, u64)>,

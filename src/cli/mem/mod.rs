@@ -1,4 +1,4 @@
-//! `torchcli mem`: what can be asked of a memory snapshot, and how answers are printed.
+//! `ptcli mem`: what can be asked of a memory snapshot, and how answers are printed.
 
 pub mod report;
 pub mod trace;
@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
 use clap::{Args, Subcommand, ValueEnum};
+use ptcli::mem::Snapshot;
+use ptcli::mem::analysis::View;
+use ptcli::mem::format::{bytes, count, duration};
+use ptcli::mem::snapshot::{Act, Device, Pool, PoolKind};
 use serde_json::{Value, json};
-use torchcli::mem::Snapshot;
-use torchcli::mem::analysis::View;
-use torchcli::mem::format::{bytes, count, duration};
-use torchcli::mem::snapshot::{Act, Device, Pool, PoolKind};
 
 pub use super::{Out, arg};
 
@@ -23,7 +23,7 @@ snapshot saved as JSON; gzip and zstd are unpacked. Nothing in the file is
 executed. The numbers are memory viz's, the web viewer's, for the same file, and
 are held to what torch itself reported when the snapshot was taken.
 
-Start with `torchcli mem SNAPSHOT`, which is `torchcli mem summary SNAPSHOT`.
+Start with `ptcli mem SNAPSHOT`, which is `ptcli mem summary SNAPSHOT`.
 Events are numbered from 0 in the order the trace recorded them (#N); addresses
 are hex (0x7f...).";
 
@@ -238,7 +238,7 @@ pub fn run(out: &Out, cmd: Cmd) -> Result<()> {
             use std::io::Write;
             let s = load(&file)?;
             let mut w = std::io::BufWriter::new(std::io::stdout().lock());
-            for l in torchcli::mem::dump::dump(&s) {
+            for l in ptcli::mem::dump::dump(&s) {
                 writeln!(w, "{l}")?;
             }
             Ok(())
@@ -247,7 +247,7 @@ pub fn run(out: &Out, cmd: Cmd) -> Result<()> {
 }
 
 fn load(path: &Path) -> Result<Snapshot> {
-    torchcli::mem::load(path).map_err(|e| super::at_path(path, e))
+    ptcli::mem::load(path).map_err(|e| super::at_path(path, e))
 }
 
 impl Scope {

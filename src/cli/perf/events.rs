@@ -3,11 +3,11 @@
 use std::path::Path;
 
 use anyhow::{Result, bail};
+use ptcli::perf::Model;
+use ptcli::perf::analysis::frame_of;
+use ptcli::perf::format::{count, parse_time, time};
+use ptcli::perf::kinds::{GROUP_LABEL, KIND_KEY, KIND_LABEL, g, is_gpu_work, is_launch, k};
 use serde_json::{Value, json};
-use torchcli::perf::Model;
-use torchcli::perf::analysis::frame_of;
-use torchcli::perf::format::{count, parse_time, time};
-use torchcli::perf::kinds::{GROUP_LABEL, KIND_KEY, KIND_LABEL, g, is_gpu_work, is_launch, k};
 
 use super::{Out, Scope, header, regex, us};
 use crate::cli::ui::{BLUE, BOLD, CYAN, Cell, DIM, GREEN, Table, YELLOW, left, pairs, right};

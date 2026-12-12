@@ -1,13 +1,13 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""Check that `torchcli mem` reads snapshots exactly as memory viz (the web viewer) does.
+"""Check that `ptcli mem` reads snapshots exactly as memory viz (the web viewer) does.
 
     cargo build --release && uv run scripts/mem_parity.py SNAPSHOT...
 
 Needs a checkout of github.com/kapilsh/memory_viz at ../memory_viz (or ../oomscope),
 or at MEMORY_VIZ_DIR, and node. Nothing to install: scripts/mem_dump.mjs imports the
-viewer's src/lib, which has no dependencies. Every line of `torchcli mem dump` must
+viewer's src/lib, which has no dependencies. Every line of `ptcli mem dump` must
 equal the viewer's: the numbers, every segment and block, who holds what,
 pools, every band of the timeline and every total, a drawn frame of it pixel
 for pixel, searches, the allocator's state at fifty events, and the structure.
@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CLI = os.environ.get("TORCHCLI", os.path.join(HERE, "..", "target", "release", "torchcli"))
+CLI = os.environ.get("PTCLI", os.path.join(HERE, "..", "target", "release", "ptcli"))
 
 
 def lines(cmd):

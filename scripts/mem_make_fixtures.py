@@ -5,13 +5,13 @@
     python3 scripts/mem_make_fixtures.py fragmented # just one
 
 Writes tests/fixtures/mem/w-NAME.pickle and w-NAME.witness.json. tests/mem_witness.rs holds
-torchcli to what the witness file says, which comes from torch, not from torchcli:
+ptcli to what the witness file says, which comes from torch, not from ptcli:
 
   stats        torch.cuda.memory_stats() at the end: reserved, active, allocated and
                requested bytes, segments and live blocks, peaks, OOMs
   checkpoints  at points mid-run: memory_stats() and a full torch.cuda.memory._snapshot(),
                with how many trace events there were then. The allocator's state that
-               torchcli rebuilds for that event, from the final snapshot alone, must be
+               ptcli rebuilds for that event, from the final snapshot alone, must be
                the one torch held.
   lines        which line of this script allocated how many bytes (and how many
                tensors) still alive at the end, from the frame that called torch.empty

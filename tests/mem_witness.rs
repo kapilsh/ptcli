@@ -1,10 +1,10 @@
 //! Is it right? Each w-*.pickle was recorded on a GPU by scripts/mem_make_fixtures.py,
 //! beside a w-*.witness.json of what torch itself said at the time. Nothing in
-//! the witness comes from torchcli:
+//! the witness comes from ptcli:
 //!
 //! - the end state against torch.cuda.memory_stats(): reserved, active, allocated
 //!   and requested bytes, segments by pool, live blocks, OOMs, peaks;
-//! - the allocator's state that torchcli rebuilds for an event mid-run, from the
+//! - the allocator's state that ptcli rebuilds for an event mid-run, from the
 //!   final snapshot alone, against the snapshot torch took at that event;
 //! - who holds what, against the lines that made each kept tensor;
 //! - what each private pool is, against the handles torch returned for it, and a
@@ -13,23 +13,23 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use ptcli::mem::history;
+use ptcli::mem::snapshot::{Device, PoolKind, State};
+use ptcli::mem::timeline::{self, Mode};
 use serde_json::Value;
-use torchcli::mem::history;
-use torchcli::mem::snapshot::{Device, PoolKind, State};
-use torchcli::mem::timeline::{self, Mode};
 
 fn path(f: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mem").join(f)
 }
 
-fn fixtures() -> Vec<(String, torchcli::mem::Snapshot, Value)> {
+fn fixtures() -> Vec<(String, ptcli::mem::Snapshot, Value)> {
     let mut out = vec![];
     for e in std::fs::read_dir(path("")).unwrap() {
         let p = e.unwrap().path();
         let name = p.file_name().unwrap().to_string_lossy().into_owned();
         if let Some(stem) = name.strip_prefix("w-").and_then(|n| n.strip_suffix(".pickle")) {
             let w: Value = serde_json::from_slice(&std::fs::read(path(&format!("w-{stem}.witness.json"))).unwrap()).unwrap();
-            out.push((stem.to_owned(), torchcli::mem::load(&p).unwrap(), w));
+            out.push((stem.to_owned(), ptcli::mem::load(&p).unwrap(), w));
         }
     }
     out.sort_by(|a, b| a.0.cmp(&b.0));
@@ -41,7 +41,7 @@ fn stat(w: &Value, k: &str) -> i64 {
     w[k].as_i64().unwrap_or_else(|| panic!("{k} not in the witness"))
 }
 
-fn dev0(s: &torchcli::mem::Snapshot) -> &Device {
+fn dev0(s: &ptcli::mem::Snapshot) -> &Device {
     s.devices.iter().find(|d| d.id == 0).unwrap()
 }
 

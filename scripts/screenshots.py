@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pyte", "pillow"]
 # ///
-"""Make the README's pictures: run torchcli on the samples in a pseudo-terminal and
+"""Make the README's pictures: run ptcli on the samples in a pseudo-terminal and
 draw what the terminal shows.
 
     cargo build --release && uv run scripts/screenshots.py
@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-EXE = os.path.abspath(os.environ.get("TORCHCLI", os.path.join(ROOT, "target", "release", "torchcli")))
+EXE = os.path.abspath(os.environ.get("PTCLI", os.path.join(ROOT, "target", "release", "ptcli")))
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 OUT = os.path.join(ROOT, "docs")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
@@ -54,7 +54,7 @@ def color(c, default):
 
 
 def run(group, argv, steps=(), cols=132, rows=38, settle=1.5):
-    """Run torchcli, beside the samples of its group (perf or mem), in a pty of this size, send the steps, return the screen."""
+    """Run ptcli, beside the samples of its group (perf or mem), in a pty of this size, send the steps, return the screen."""
     pid, fd = pty.fork()
     if pid == 0:
         os.chdir(os.path.join(FIXTURES, group))

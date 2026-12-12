@@ -3,7 +3,7 @@
 mod cli;
 
 fn main() {
-    // Rust ignores SIGPIPE, so `torchcli ... | head` would end in a panic from println!.
+    // Rust ignores SIGPIPE, so `ptcli ... | head` would end in a panic from println!.
     // End quietly instead, as other command line tools do.
     // SAFETY: this sets a default, before there is any other thread.
     #[cfg(unix)]

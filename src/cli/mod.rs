@@ -1,4 +1,4 @@
-//! The command line. `torchcli perf` asks about profiler traces and `torchcli mem`
+//! The command line. `ptcli perf` asks about profiler traces and `ptcli mem`
 //! about memory snapshots; leave the word out and the file says which.
 
 mod mem;
@@ -10,8 +10,8 @@ use std::path::Path;
 
 use anyhow::{Result, bail};
 use clap::{Command, CommandFactory, Parser, Subcommand};
+use ptcli::source::{self, Kind};
 use serde_json::Value;
-use torchcli::source::{self, Kind};
 
 use ui::{ColorChoice, Ui};
 
@@ -19,14 +19,14 @@ const ABOUT: &str = "PyTorch profiler traces and CUDA memory snapshots in the te
 const LONG_ABOUT: &str = "PyTorch profiler traces and CUDA memory snapshots in the terminal: what is slow, what
 holds the memory, and why.
 
-Start with `torchcli FILE`: the summary of a trace or a snapshot, whichever it is.
-`torchcli perf` has the commands for traces and `torchcli mem` those for snapshots.
-That word can be left out of any command that names a file: `torchcli tui FILE`.
+Start with `ptcli FILE`: the summary of a trace or a snapshot, whichever it is.
+`ptcli perf` has the commands for traces and `ptcli mem` those for snapshots.
+That word can be left out of any command that names a file: `ptcli tui FILE`.
 
 Every command takes --json, and prints no colour or bars when piped.";
 
 #[derive(Parser)]
-#[command(name = "torchcli", version, about = ABOUT, long_about = LONG_ABOUT, max_term_width = 100)]
+#[command(name = "ptcli", version, about = ABOUT, long_about = LONG_ABOUT, max_term_width = 100)]
 struct Cli {
     #[command(subcommand)]
     tool: Tool,
@@ -65,7 +65,7 @@ fn command() -> Command {
     let cmd = Cli::command();
     let mut list = String::new();
     for g in cmd.get_subcommands() {
-        list.push_str(&format!("{}torchcli {}:\n", if list.is_empty() { "" } else { "\n" }, g.get_name()));
+        list.push_str(&format!("{}ptcli {}:\n", if list.is_empty() { "" } else { "\n" }, g.get_name()));
         for c in g.get_subcommands().filter(|c| !c.is_hide_set()) {
             let mut line = format!("  {:<12}", c.get_name());
             for word in c.get_about().unwrap_or_default().to_string().split(' ') {
@@ -80,7 +80,7 @@ fn command() -> Command {
             list.push('\n');
         }
     }
-    cmd.override_usage("torchcli FILE [OPTIONS]\n       torchcli [perf|mem] COMMAND FILE [OPTIONS]").after_help(list)
+    cmd.override_usage("ptcli FILE [OPTIONS]\n       ptcli [perf|mem] COMMAND FILE [OPTIONS]").after_help(list)
 }
 
 /// Puts in what may be left out: `perf` or `mem`, which the file says, and `summary`,
@@ -146,7 +146,7 @@ fn group_of(cmd: &Command, args: &[OsString]) -> Result<&'static str> {
         // An empty, damaged or zipped file has a better reason than that.
         source::read(a).map_err(|e| at_path(a, e))?;
         bail!(
-            "{}: its start does not say whether it is a profiler trace or a memory snapshot. If you know, say so: `torchcli perf` or `torchcli mem`",
+            "{}: its start does not say whether it is a profiler trace or a memory snapshot. If you know, say so: `ptcli perf` or `ptcli mem`",
             a.display()
         );
     }
@@ -154,8 +154,8 @@ fn group_of(cmd: &Command, args: &[OsString]) -> Result<&'static str> {
     match groups[..] {
         [g] => Ok(if g.get_name() == "perf" { "perf" } else { "mem" }),
         [] if looks_like_a_path(&args[0]) => bail!("{word}: no such file"),
-        [] => bail!("'{word}' is neither a command nor a file (see torchcli --help)"),
-        _ => bail!("`{word}` needs a file, or say which you mean: `torchcli perf {word}` or `torchcli mem {word}`"),
+        [] => bail!("'{word}' is neither a command nor a file (see ptcli --help)"),
+        _ => bail!("`{word}` needs a file, or say which you mean: `ptcli perf {word}` or `ptcli mem {word}`"),
     }
 }
 
