@@ -1,0 +1,23 @@
+{
+ "torch": "2.8.0+cu128",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "checkpoints": [],
+ "lines": {},
+ "pools": {},
+ "pool_reserved": {},
+ "wrapped": true,
+ "stats": {
+  "reserved_bytes.all.current": 4194304,
+  "active_bytes.all.current": 1387520,
+  "allocated_bytes.all.current": 1387520,
+  "requested_bytes.all.current": 1377452,
+  "segment.all.current": 2,
+  "segment.large_pool.current": 0,
+  "segment.small_pool.current": 2,
+  "active.all.current": 41,
+  "reserved_bytes.all.peak": 4194304,
+  "requested_bytes.all.peak": 1440356,
+  "allocated_bytes.all.peak": 1450496,
+  "num_ooms": 0
+ }
+}

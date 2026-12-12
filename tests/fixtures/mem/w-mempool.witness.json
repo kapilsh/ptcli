@@ -1,0 +1,356 @@
+{
+ "torch": "2.8.0+cu128",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "checkpoints": [
+  {
+   "k": 12,
+   "stats": {
+    "reserved_bytes.all.current": 100663296,
+    "active_bytes.all.current": 100663296,
+    "allocated_bytes.all.current": 100663296,
+    "requested_bytes.all.current": 100663296,
+    "segment.all.current": 6,
+    "segment.large_pool.current": 6,
+    "segment.small_pool.current": 0,
+    "active.all.current": 6,
+    "reserved_bytes.all.peak": 100663296,
+    "requested_bytes.all.peak": 100663296,
+    "allocated_bytes.all.peak": 100663296,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     134851034349568,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851067904000,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851084681216,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851202121728,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851218898944,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851550248960,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     134851034349568,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851067904000,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851084681216,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851202121728,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851218898944,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851550248960,
+     16777216,
+     16777216,
+     "active_allocated"
+    ]
+   ]
+  },
+  {
+   "k": 37,
+   "stats": {
+    "reserved_bytes.all.current": 201326592,
+    "active_bytes.all.current": 150994944,
+    "allocated_bytes.all.current": 150994944,
+    "requested_bytes.all.current": 150994944,
+    "segment.all.current": 14,
+    "segment.large_pool.current": 14,
+    "segment.small_pool.current": 0,
+    "active.all.current": 10,
+    "reserved_bytes.all.peak": 201326592,
+    "requested_bytes.all.peak": 201326592,
+    "allocated_bytes.all.peak": 201326592,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     134850765914112,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134850799468544,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134850812051456,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134850833022976,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134850845605888,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134850866577408,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134850879160320,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134851034349568,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851051126784,
+     12582912,
+     [
+      0,
+      2
+     ],
+     false
+    ],
+    [
+     134851067904000,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851084681216,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851202121728,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851218898944,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     134851550248960,
+     16777216,
+     [
+      0,
+      1
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     134850765914112,
+     12582912,
+     12582912,
+     "active_allocated"
+    ],
+    [
+     134850799468544,
+     12582912,
+     12582912,
+     "active_allocated"
+    ],
+    [
+     134850833022976,
+     12582912,
+     12582912,
+     "active_allocated"
+    ],
+    [
+     134850866577408,
+     12582912,
+     12582912,
+     "active_allocated"
+    ],
+    [
+     134851034349568,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851067904000,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851084681216,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851202121728,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851218898944,
+     16777216,
+     16777216,
+     "active_allocated"
+    ],
+    [
+     134851550248960,
+     16777216,
+     16777216,
+     "active_allocated"
+    ]
+   ]
+  }
+ ],
+ "lines": {
+  "/home/ksharma/dev/git/memory-viz-cli/scripts/make_fixtures.py:227:mempool": [
+   100663296,
+   6
+  ],
+  "/home/ksharma/dev/git/memory-viz-cli/scripts/make_fixtures.py:233:mempool": [
+   4194304,
+   1
+  ]
+ },
+ "pools": {
+  "0,1": "mempool",
+  "0,2": "mempool"
+ },
+ "pool_reserved": {
+  "0,1": 100663296,
+  "0,2": 100663296
+ },
+ "stats": {
+  "reserved_bytes.all.current": 222298112,
+  "active_bytes.all.current": 155189248,
+  "allocated_bytes.all.current": 155189248,
+  "requested_bytes.all.current": 155189248,
+  "segment.all.current": 15,
+  "segment.large_pool.current": 15,
+  "segment.small_pool.current": 0,
+  "active.all.current": 11,
+  "reserved_bytes.all.peak": 222298112,
+  "requested_bytes.all.peak": 201326592,
+  "allocated_bytes.all.peak": 201326592,
+  "num_ooms": 0
+ }
+}

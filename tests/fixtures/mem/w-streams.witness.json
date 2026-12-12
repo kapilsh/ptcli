@@ -1,0 +1,325 @@
+{
+ "torch": "2.8.0+cu128",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "checkpoints": [
+  {
+   "k": 4,
+   "stats": {
+    "reserved_bytes.all.current": 20971520,
+    "active_bytes.all.current": 12582912,
+    "allocated_bytes.all.current": 4194304,
+    "requested_bytes.all.current": 12582912,
+    "segment.all.current": 1,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 0,
+    "active.all.current": 2,
+    "reserved_bytes.all.peak": 20971520,
+    "requested_bytes.all.peak": 12582912,
+    "allocated_bytes.all.peak": 12582912,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     125656482447360,
+     20971520,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     125656482447360,
+     4194304,
+     4194304,
+     "active_allocated"
+    ],
+    [
+     125656486641664,
+     8388608,
+     8388608,
+     "active_pending_free"
+    ]
+   ]
+  },
+  {
+   "k": 8,
+   "stats": {
+    "reserved_bytes.all.current": 23068672,
+    "active_bytes.all.current": 4198400,
+    "allocated_bytes.all.current": 4198400,
+    "requested_bytes.all.current": 4198400,
+    "segment.all.current": 2,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 1,
+    "active.all.current": 2,
+    "reserved_bytes.all.peak": 23068672,
+    "requested_bytes.all.peak": 12582912,
+    "allocated_bytes.all.peak": 12582912,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     125656459378688,
+     2097152,
+     [
+      0,
+      0
+     ],
+     false
+    ],
+    [
+     125656482447360,
+     20971520,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     125656459378688,
+     4096,
+     4096,
+     "active_allocated"
+    ],
+    [
+     125656482447360,
+     4194304,
+     4194304,
+     "active_allocated"
+    ]
+   ]
+  },
+  {
+   "k": 13,
+   "stats": {
+    "reserved_bytes.all.current": 23068672,
+    "active_bytes.all.current": 12582912,
+    "allocated_bytes.all.current": 4194304,
+    "requested_bytes.all.current": 12582912,
+    "segment.all.current": 2,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 1,
+    "active.all.current": 2,
+    "reserved_bytes.all.peak": 23068672,
+    "requested_bytes.all.peak": 12582912,
+    "allocated_bytes.all.peak": 12582912,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     125656459378688,
+     2097152,
+     [
+      0,
+      0
+     ],
+     false
+    ],
+    [
+     125656482447360,
+     20971520,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     125656482447360,
+     4194304,
+     4194304,
+     "active_allocated"
+    ],
+    [
+     125656486641664,
+     8388608,
+     8388608,
+     "active_pending_free"
+    ]
+   ]
+  },
+  {
+   "k": 16,
+   "stats": {
+    "reserved_bytes.all.current": 23068672,
+    "active_bytes.all.current": 4198400,
+    "allocated_bytes.all.current": 4198400,
+    "requested_bytes.all.current": 4198400,
+    "segment.all.current": 2,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 1,
+    "active.all.current": 2,
+    "reserved_bytes.all.peak": 23068672,
+    "requested_bytes.all.peak": 12582912,
+    "allocated_bytes.all.peak": 12582912,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     125656459378688,
+     2097152,
+     [
+      0,
+      0
+     ],
+     false
+    ],
+    [
+     125656482447360,
+     20971520,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     125656459378688,
+     4096,
+     4096,
+     "active_allocated"
+    ],
+    [
+     125656482447360,
+     4194304,
+     4194304,
+     "active_allocated"
+    ]
+   ]
+  },
+  {
+   "k": 21,
+   "stats": {
+    "reserved_bytes.all.current": 23068672,
+    "active_bytes.all.current": 12582912,
+    "allocated_bytes.all.current": 4194304,
+    "requested_bytes.all.current": 12582912,
+    "segment.all.current": 2,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 1,
+    "active.all.current": 2,
+    "reserved_bytes.all.peak": 23068672,
+    "requested_bytes.all.peak": 12582912,
+    "allocated_bytes.all.peak": 12582912,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     125656459378688,
+     2097152,
+     [
+      0,
+      0
+     ],
+     false
+    ],
+    [
+     125656482447360,
+     20971520,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     125656482447360,
+     4194304,
+     4194304,
+     "active_allocated"
+    ],
+    [
+     125656486641664,
+     8388608,
+     8388608,
+     "active_pending_free"
+    ]
+   ]
+  },
+  {
+   "k": 24,
+   "stats": {
+    "reserved_bytes.all.current": 23068672,
+    "active_bytes.all.current": 4198400,
+    "allocated_bytes.all.current": 4198400,
+    "requested_bytes.all.current": 4198400,
+    "segment.all.current": 2,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 1,
+    "active.all.current": 2,
+    "reserved_bytes.all.peak": 23068672,
+    "requested_bytes.all.peak": 12582912,
+    "allocated_bytes.all.peak": 12582912,
+    "num_ooms": 0
+   },
+   "segments": [
+    [
+     125656459378688,
+     2097152,
+     [
+      0,
+      0
+     ],
+     false
+    ],
+    [
+     125656482447360,
+     20971520,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     125656459378688,
+     4096,
+     4096,
+     "active_allocated"
+    ],
+    [
+     125656482447360,
+     4194304,
+     4194304,
+     "active_allocated"
+    ]
+   ]
+  }
+ ],
+ "lines": {
+  "/home/ksharma/dev/git/memory-viz-cli/scripts/make_fixtures.py:248:streams": [
+   4194304,
+   1
+  ]
+ },
+ "pools": {},
+ "pool_reserved": {},
+ "stats": {
+  "reserved_bytes.all.current": 23068672,
+  "active_bytes.all.current": 4194304,
+  "allocated_bytes.all.current": 4194304,
+  "requested_bytes.all.current": 4194304,
+  "segment.all.current": 2,
+  "segment.large_pool.current": 1,
+  "segment.small_pool.current": 1,
+  "active.all.current": 1,
+  "reserved_bytes.all.peak": 23068672,
+  "requested_bytes.all.peak": 12582912,
+  "allocated_bytes.all.peak": 12582912,
+  "num_ooms": 0
+ }
+}
