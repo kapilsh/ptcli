@@ -1,0 +1,100 @@
+{
+ "torch": "2.8.0+cu128",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "checkpoints": [
+  {
+   "k": 3,
+   "stats": {
+    "reserved_bytes.all.current": 268435456,
+    "active_bytes.all.current": 268435456,
+    "allocated_bytes.all.current": 268435456,
+    "requested_bytes.all.current": 268435456,
+    "segment.all.current": 1,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 0,
+    "active.all.current": 1,
+    "reserved_bytes.all.peak": 268435456,
+    "requested_bytes.all.peak": 268435456,
+    "allocated_bytes.all.peak": 268435456,
+    "num_ooms": 1
+   },
+   "segments": [
+    [
+     131218095996928,
+     268435456,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     131218095996928,
+     268435456,
+     268435456,
+     "active_allocated"
+    ]
+   ]
+  },
+  {
+   "k": 5,
+   "stats": {
+    "reserved_bytes.all.current": 268435456,
+    "active_bytes.all.current": 268435456,
+    "allocated_bytes.all.current": 268435456,
+    "requested_bytes.all.current": 268435456,
+    "segment.all.current": 1,
+    "segment.large_pool.current": 1,
+    "segment.small_pool.current": 0,
+    "active.all.current": 1,
+    "reserved_bytes.all.peak": 268435456,
+    "requested_bytes.all.peak": 268435456,
+    "allocated_bytes.all.peak": 268435456,
+    "num_ooms": 2
+   },
+   "segments": [
+    [
+     131218095996928,
+     268435456,
+     [
+      0,
+      0
+     ],
+     false
+    ]
+   ],
+   "blocks": [
+    [
+     131218095996928,
+     268435456,
+     268435456,
+     "active_allocated"
+    ]
+   ]
+  }
+ ],
+ "lines": {
+  "/home/ksharma/dev/git/memory-viz-cli/scripts/make_fixtures.py:156:oom": [
+   268435456,
+   1
+  ]
+ },
+ "pools": {},
+ "pool_reserved": {},
+ "stats": {
+  "reserved_bytes.all.current": 268435456,
+  "active_bytes.all.current": 268435456,
+  "allocated_bytes.all.current": 268435456,
+  "requested_bytes.all.current": 268435456,
+  "segment.all.current": 1,
+  "segment.large_pool.current": 1,
+  "segment.small_pool.current": 0,
+  "active.all.current": 1,
+  "reserved_bytes.all.peak": 268435456,
+  "requested_bytes.all.peak": 268435456,
+  "allocated_bytes.all.peak": 268435456,
+  "num_ooms": 2
+ }
+}
