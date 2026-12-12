@@ -11,6 +11,14 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
+use ptcli::mem::Snapshot;
+use ptcli::mem::analysis::View;
+use ptcli::mem::format::{addr, bytes, count, duration, pct};
+use ptcli::mem::frames;
+use ptcli::mem::history::{self, History, Layout as HLayout};
+use ptcli::mem::snapshot::{Act, Group, State};
+use ptcli::mem::structure;
+use ptcli::mem::timeline::{self, Mode, Model, Raster};
 use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{
     self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent,
@@ -22,14 +30,6 @@ use ratatui::style::{Color, Modifier, Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Paragraph, Tabs, Wrap};
 use ratatui::{DefaultTerminal, Frame};
-use torchcli::mem::Snapshot;
-use torchcli::mem::analysis::View;
-use torchcli::mem::format::{addr, bytes, count, duration, pct};
-use torchcli::mem::frames;
-use torchcli::mem::history::{self, History, Layout as HLayout};
-use torchcli::mem::snapshot::{Act, Group, State};
-use torchcli::mem::structure;
-use torchcli::mem::timeline::{self, Mode, Model, Raster};
 
 use super::{Out, act_label, ev_id};
 use crate::cli::ui::{Ui, cut};
@@ -771,7 +771,7 @@ impl<'a> App<'a> {
         r.sample.get(c).filter(|&&i| i >= 0).map(|&i| i as usize)
     }
 
-    fn sel_segment(&self) -> Option<&'a torchcli::mem::snapshot::Segment> {
+    fn sel_segment(&self) -> Option<&'a ptcli::mem::snapshot::Segment> {
         let v = self.view();
         v.segs().get(self.seg_sel).map(|&k| &v.d.segments[k])
     }
@@ -1095,8 +1095,7 @@ impl<'a> App<'a> {
         for (i, &k) in segs.iter().enumerate().skip(self.seg_scroll).take(rows) {
             let g = &v.d.segments[k];
             let sel = i == self.seg_sel;
-            let pool =
-                v.d.pools.iter().find(|p| p.key == g.pool && v.pool.is_none() && p.kind != torchcli::mem::snapshot::PoolKind::Default);
+            let pool = v.d.pools.iter().find(|p| p.key == g.pool && v.pool.is_none() && p.kind != ptcli::mem::snapshot::PoolKind::Default);
             let mut head = format!(
                 "{} {} {} {}{}· {} live · {} free{}",
                 addr(g.address),
@@ -1289,7 +1288,7 @@ impl<'a> App<'a> {
             )),
         ])];
         if e.action == Act::Oom {
-            card.push(Line::from(torchcli::mem::analysis::oom_reason(e.size0(), e.device_free, st)).fg(Color::Red));
+            card.push(Line::from(ptcli::mem::analysis::oom_reason(e.size0(), e.device_free, st)).fg(Color::Red));
         }
         if e.stack != 0 {
             card.push(Line::from(vec![Span::from("at ").dim(), Span::from(s.source_label(e.stack)).bold()]));
@@ -1348,7 +1347,7 @@ impl<'a> App<'a> {
 
     fn draw_help(&self, f: &mut Frame, area: Rect) {
         let text = vec![
-            Line::from("torchcli mem tui").bold(),
+            Line::from("ptcli mem tui").bold(),
             Line::from(""),
             Line::from("1 Overview     the numbers at the snapshot, the pools, who holds it, and what looks wrong"),
             Line::from("2 Timeline     every allocation over the trace, stacked as made; reserved drawn over"),
@@ -1384,7 +1383,7 @@ fn colours_of(by: &[u8], by_src: bool) -> impl Fn(i32) -> Color + '_ {
     }
 }
 
-fn g_index(v: View, g: &torchcli::mem::snapshot::Segment) -> usize {
+fn g_index(v: View, g: &ptcli::mem::snapshot::Segment) -> usize {
     v.d.segments.iter().position(|x| std::ptr::eq(x, g)).unwrap_or(0)
 }
 

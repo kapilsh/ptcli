@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pyte"]
 # ///
-"""Drive `torchcli tui` in a pseudo-terminal, with keys and the mouse, and print the screen.
+"""Drive `ptcli tui` in a pseudo-terminal, with keys and the mouse, and print the screen.
 
     uv run scripts/drive_tui.py FILE "move:110,32;show;right:110,32;key:Down;key:Enter;show"
 
@@ -16,7 +16,7 @@ import os, pty, sys, time, select, fcntl, termios, struct
 import pyte
 
 W, H = 150, 42
-exe = os.environ.get("TORCHCLI", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "target", "release", "torchcli"))
+exe = os.environ.get("PTCLI", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "target", "release", "ptcli"))
 pid, fd = pty.fork()
 if pid == 0:
     os.environ["TERM"] = "xterm-256color"

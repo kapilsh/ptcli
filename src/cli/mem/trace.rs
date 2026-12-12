@@ -5,13 +5,13 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use anyhow::{Result, bail};
+use ptcli::mem::Snapshot;
+use ptcli::mem::analysis::{self, View};
+use ptcli::mem::format::{addr, bytes, count, duration, parse_bytes};
+use ptcli::mem::history::{self, History, Layout, Tile};
+use ptcli::mem::snapshot::{Act, Event, Segment, State};
+use ptcli::mem::timeline::{self, Model, Prov, Src};
 use serde_json::{Value, json};
-use torchcli::mem::Snapshot;
-use torchcli::mem::analysis::{self, View};
-use torchcli::mem::format::{addr, bytes, count, duration, parse_bytes};
-use torchcli::mem::history::{self, History, Layout, Tile};
-use torchcli::mem::snapshot::{Act, Event, Segment, State};
-use torchcli::mem::timeline::{self, Model, Prov, Src};
 
 use super::report::{dev_event, models, segment_rows, stack_text};
 use super::{Out, Scope, act_label, arg, ev_id, header, parse_event, scope_args, view_json};
@@ -76,7 +76,7 @@ pub fn timeline(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, at: Option<
         println!(
             "\n{}",
             ui.wrap(
-                "This snapshot has no trace, so there is only its end state (torchcli mem segments, torchcli mem allocations). To see memory over time, record history before the run:",
+                "This snapshot has no trace, so there is only its end state (ptcli mem segments, ptcli mem allocations). To see memory over time, record history before the run:",
                 0
             )
         );
@@ -182,7 +182,7 @@ pub fn timeline(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, at: Option<
                     line.push(' ');
                 }
             }
-            let label = if row == h - 1 { format!("{:>9}", torchcli::mem::format::bytes(y as i64)) } else { " ".repeat(9) };
+            let label = if row == h - 1 { format!("{:>9}", ptcli::mem::format::bytes(y as i64)) } else { " ".repeat(9) };
             writeln!(o, "  {} {}", ui.dim(&label), line)?;
         }
         let mut axis = vec![' '; w];
@@ -244,7 +244,7 @@ pub fn timeline(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, at: Option<
             ]);
         }
         o.push_str(&tb.render(ui, 2));
-        writeln!(o, "  {}", ui.dim(&format!("→ torchcli mem history {}{} --at oom", arg(path), scope_args(v, s))))?;
+        writeln!(o, "  {}", ui.dim(&format!("→ ptcli mem history {}{} --at oom", arg(path), scope_args(v, s))))?;
     }
     writeln!(o)?;
     writeln!(
@@ -259,7 +259,7 @@ pub fn timeline(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, at: Option<
     for x in by.iter().take(top) {
         tb.row(vec![
             bytes(x.2).into(),
-            Cell(torchcli::mem::format::pct(if live_total > 0 { x.2 as f64 / live_total as f64 } else { 0.0 }), DIM),
+            Cell(ptcli::mem::format::pct(if live_total > 0 { x.2 as f64 / live_total as f64 } else { 0.0 }), DIM),
             Cell(count(x.3), DIM),
             x.1.clone().into(),
         ]);
@@ -271,7 +271,7 @@ pub fn timeline(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, at: Option<
     if before_trace > 0 {
         writeln!(o, "  {}", ui.dim(&format!("{} of it was made before the trace began", bytes(before_trace))))?;
     }
-    writeln!(o, "  {}", ui.dim(&format!("→ torchcli mem history {}{} --at {}", arg(path), scope_args(v, s), dev_event(v, t))))?;
+    writeln!(o, "  {}", ui.dim(&format!("→ ptcli mem history {}{} --at {}", arg(path), scope_args(v, s), dev_event(v, t))))?;
     print!("{o}");
     Ok(())
 }
@@ -300,7 +300,7 @@ fn as_segments(v: View, l: &Layout) -> Vec<Segment> {
             blocks: g
                 .blocks
                 .iter()
-                .map(|b| torchcli::mem::snapshot::Block {
+                .map(|b| ptcli::mem::snapshot::Block {
                     index: b.index,
                     address: b.address,
                     offset: b.offset,
@@ -365,7 +365,7 @@ fn prov_text(ui: &crate::cli::ui::Ui, s: &Snapshot, p: &Prov, stack: u32) -> Str
     if !region.is_empty() {
         let _ = writeln!(o, "  compiled region {}", ui.paint(MAGENTA, region));
     }
-    let fx = torchcli::mem::frames::fx_label(torchcli::mem::frames::fx_frame(&s.stack(stack)));
+    let fx = ptcli::mem::frames::fx_label(ptcli::mem::frames::fx_frame(&s.stack(stack)));
     if !fx.is_empty() {
         let _ = writeln!(o, "  FX {}", ui.paint(MAGENTA, &fx));
     }
@@ -427,9 +427,9 @@ pub fn history(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, at: Option<&
         bail!(
             "{}",
             if v.pool.is_some() {
-                "no recorded event landed in this pool, so there is no history: only its end state (torchcli mem segments)"
+                "no recorded event landed in this pool, so there is no history: only its end state (ptcli mem segments)"
             } else {
-                "this snapshot has no trace, so there is only its end state (torchcli mem segments). Record history before the run to step through how the allocator got there."
+                "this snapshot has no trace, so there is only its end state (ptcli mem segments). Record history before the run to step through how the allocator got there."
             }
         )
     };
@@ -604,7 +604,7 @@ pub fn events(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, q: &EventQuer
                             format!(
                                 "{}:{} {} {} {}",
                                 o(&f.filename),
-                                f.line.map_or(String::new(), torchcli::mem::value::js_num),
+                                f.line.map_or(String::new(), ptcli::mem::value::js_num),
                                 o(&f.name),
                                 o(&f.fx_node_name),
                                 o(&f.fx_node_target)
@@ -670,7 +670,7 @@ pub fn events(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, q: &EventQuer
         writeln!(o, "  {}", ui.dim(&format!("… {} more (--limit {total})", count((total - hits.len()) as i64))))?;
     }
     if !hits.is_empty() {
-        writeln!(o, "  {}", ui.dim(&format!("→ torchcli mem show {}{} {}", arg(path), scope_args(v, s), hits[0])))?;
+        writeln!(o, "  {}", ui.dim(&format!("→ ptcli mem show {}{} {}", arg(path), scope_args(v, s), hits[0])))?;
     }
     print!("{o}");
     Ok(())
@@ -713,7 +713,7 @@ pub fn search(out: &Out, path: &Path, s: &Snapshot, scope: &Scope, query: &str, 
     let v = scope.view(s)?;
     let ui = &out.ui;
     let Some((b, _)) = models(v) else {
-        bail!("this snapshot has no trace to search: try torchcli mem allocations --grep for what is alive at the snapshot")
+        bail!("this snapshot has no trace to search: try ptcli mem allocations --grep for what is alive at the snapshot")
     };
     let Some(r) = timeline::search(s, v.d, &b, query) else { bail!("an empty query") };
     if out.json {
@@ -863,7 +863,7 @@ fn show_event(ui: &crate::cli::ui::Ui, s: &Snapshot, v: View, k: u32, m: Option<
 
 fn stack_json(s: &Snapshot, st: u32) -> Value {
     json!(
-        torchcli::mem::frames::display(&s.stack(st))
+        ptcli::mem::frames::display(&s.stack(st))
             .iter()
             .map(|f| json!({"file": f.filename, "line": f.line, "name": f.name}))
             .collect::<Vec<_>>()
@@ -920,7 +920,7 @@ fn show_addr(ui: &crate::cli::ui::Ui, s: &Snapshot, v: View, a: i64, m: Option<&
                         "  the tensor asked for {}{}",
                         ui.bold(&bytes(blk.requested)),
                         if waste > 0 {
-                            format!(" · {} lost to rounding ({})", bytes(waste), torchcli::mem::format::pct(waste as f64 / blk.size as f64))
+                            format!(" · {} lost to rounding ({})", bytes(waste), ptcli::mem::format::pct(waste as f64 / blk.size as f64))
                         } else {
                             String::new()
                         }
@@ -982,7 +982,7 @@ fn show_addr(ui: &crate::cli::ui::Ui, s: &Snapshot, v: View, a: i64, m: Option<&
             }
             o.push_str(&t.render(ui, 4));
             if held.len() > 20 {
-                let _ = writeln!(o, "    {}", ui.dim(&format!("… {} more (torchcli mem search FILE {})", held.len() - 20, addr(a))));
+                let _ = writeln!(o, "    {}", ui.dim(&format!("… {} more (ptcli mem search FILE {})", held.len() - 20, addr(a))));
             }
         }
         j["allocations"] = json!(held.iter().take(100).map(|&k| band_json(s, v, b, k)).collect::<Vec<_>>());

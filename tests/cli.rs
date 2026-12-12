@@ -1,6 +1,6 @@
 //! What the two halves share: working out which one a file is for, what may be left
 //! out of a command line, what a suggested command does in a shell, and every
-//! `torchcli perf` command on every trace. (tests/mem_cli.rs does that for `mem`.)
+//! `ptcli perf` command on every trace. (tests/mem_cli.rs does that for `mem`.)
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -8,7 +8,7 @@ use std::process::{Command, Output, Stdio};
 
 use serde_json::Value;
 
-const EXE: &str = env!("CARGO_BIN_EXE_torchcli");
+const EXE: &str = env!("CARGO_BIN_EXE_ptcli");
 
 fn fixture(f: &str) -> String {
     format!("{}/tests/fixtures/{f}", env!("CARGO_MANIFEST_DIR"))
@@ -57,7 +57,7 @@ fn fails(args: &[&str]) -> String {
 }
 
 fn tmp(name: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("torchcli-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("ptcli-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     d
 }
@@ -137,10 +137,10 @@ fn what_cannot_be_read_gets_a_sentence() {
     };
     let (trace, snap) = (fixture("perf/sync.json.gz"), fixture("mem/04-oom.pickle"));
     for (args, want) in [
-        (&["mem", "segments", &trace][..], "read it with `torchcli perf`"),
-        (&["mem", &trace], "read it with `torchcli perf`"),
-        (&["perf", "kernels", &snap], "read it with `torchcli mem`"),
-        (&["perf", "diff", &trace, &snap], "read it with `torchcli mem`"),
+        (&["mem", "segments", &trace][..], "read it with `ptcli perf`"),
+        (&["mem", &trace], "read it with `ptcli perf`"),
+        (&["perf", "kernels", &snap], "read it with `ptcli mem`"),
+        (&["perf", "diff", &trace, &snap], "read it with `ptcli mem`"),
         (&[&file("empty", b"")], "the file is empty"),
         (&[&file("a.zip", b"PK\x03\x04....")], "extract the file inside"),
         (&[&file("cut.gz", &[0x1f, 0x8b, 8, 0])], "gzip stream is damaged"),
@@ -153,7 +153,7 @@ fn what_cannot_be_read_gets_a_sentence() {
         (&["mem", "info", "missing.pickle"], "missing.pickle: cannot open it"),
         (&["mem", "info", dir.to_str().unwrap()], "a directory"),
         (&["frobnicate"], "neither a command nor a file"),
-        (&["events"], "`torchcli perf events` or `torchcli mem events`"),
+        (&["events"], "`ptcli perf events` or `ptcli mem events`"),
     ] {
         let err = fails(args);
         assert!(err.contains(want), "{args:?}: {err}");
@@ -215,7 +215,7 @@ fn every_suggested_command_runs_in_a_shell() {
     let mut try_all = |args: &[&str]| {
         for line in ok(args).lines().filter_map(|l| l.trim().strip_prefix("→ ")) {
             for c in line.split(" · ") {
-                assert!(c.starts_with("torchcli perf ") || c.starts_with("torchcli mem "), "{args:?} suggests: {c}");
+                assert!(c.starts_with("ptcli perf ") || c.starts_with("ptcli mem "), "{args:?} suggests: {c}");
                 let (code, out, err) = text(Command::new("sh").args(["-c", c]).env("PATH", &path).output().unwrap());
                 assert!(code == 0 && !out.is_empty(), "{args:?} suggests: {c}\n{err}");
                 seen.insert(c.split(' ').skip(1).take(2).collect::<Vec<_>>().join(" "));
@@ -234,7 +234,7 @@ fn every_suggested_command_runs_in_a_shell() {
         let j: Value = serde_json::from_str(&ok(&[to, "--json"])).unwrap();
         let views = j["views"].as_array().map_or(std::slice::from_ref(&j), |v| v);
         for f in views.iter().flat_map(|v| v["findings"].as_array().unwrap()) {
-            assert!(f["next"].as_str().unwrap().starts_with("torchcli "), "{f}");
+            assert!(f["next"].as_str().unwrap().starts_with("ptcli "), "{f}");
         }
     }
     for want in ["perf gaps", "perf events", "perf show", "perf kernels", "mem history", "mem segments", "mem pools", "mem show"] {

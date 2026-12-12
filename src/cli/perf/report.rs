@@ -4,12 +4,12 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use anyhow::Result;
+use ptcli::perf::Model;
+use ptcli::perf::analysis::{By, Finding};
+use ptcli::perf::format::{bytes, count, pct, time};
+use ptcli::perf::kinds::{KIND_LABEL, g};
+use ptcli::perf::model::{Row, TABLE_CALLS, TABLE_MODULES, TABLE_OPS, TABLE_PYTHON, TABLE_RANGES, Windows};
 use serde_json::{Value, json};
-use torchcli::perf::Model;
-use torchcli::perf::analysis::{By, Finding};
-use torchcli::perf::format::{bytes, count, pct, time};
-use torchcli::perf::kinds::{KIND_LABEL, g};
-use torchcli::perf::model::{Row, TABLE_CALLS, TABLE_MODULES, TABLE_OPS, TABLE_PYTHON, TABLE_RANGES, Windows};
 
 use super::{BlameBy, OpsBy, OpsSort, Out, Scope, arg, device_names, header, regex, us};
 use crate::cli::ui::{BLUE, CYAN, Cell, DIM, GREEN, MAGENTA, RED, Table, YELLOW, left, pairs, right};
@@ -43,7 +43,7 @@ fn kernel_json(m: &Model, r: &Row, total: i64) -> Value {
 
 /// The command that shows more about a finding.
 fn next(f: &Finding, path: &Path) -> String {
-    format!("torchcli perf {} {}", f.next, arg(path))
+    format!("ptcli perf {} {}", f.next, arg(path))
 }
 
 fn finding_json(f: &Finding, path: &Path) -> Value {
@@ -90,7 +90,7 @@ pub fn summary(out: &Out, path: &Path, m: &Model, scope: &Scope, top: usize) -> 
             (d.id, n, busy)
         })
         .collect();
-    let gaps: Vec<(i64, torchcli::perf::model::Gap)> = m
+    let gaps: Vec<(i64, ptcli::perf::model::Gap)> = m
         .devices()
         .iter()
         .flat_map(|d| {
@@ -232,14 +232,14 @@ pub fn summary(out: &Out, path: &Path, m: &Model, scope: &Scope, top: usize) -> 
             if !f.detail.is_empty() {
                 writeln!(s, "{}", ui.wrap(&f.detail, 4))?;
             }
-            let ex = f.example.map_or(String::new(), |e| format!(" · torchcli perf show {} {e}", arg(path)));
+            let ex = f.example.map_or(String::new(), |e| format!(" · ptcli perf show {} {e}", arg(path)));
             writeln!(s, "    {}", ui.dim(&format!("→ {}{ex}", next(f, path))))?;
         }
     }
     for wn in &m.warnings {
         writeln!(s, "\n  {} {wn}", ui.paint(YELLOW, "note:"))?;
     }
-    writeln!(s, "\n{}", ui.dim(&format!("more: torchcli perf {{kernels,ops,blame,gaps,steps,events,show,tui}} {} · --help", arg(path))))?;
+    writeln!(s, "\n{}", ui.dim(&format!("more: ptcli perf {{kernels,ops,blame,gaps,steps,events,show,tui}} {} · --help", arg(path))))?;
     print!("{s}");
     Ok(())
 }
@@ -270,7 +270,7 @@ fn kernel_table(out: &Out, m: &Model, rows: &[Row], total: i64, top: usize, full
     t
 }
 
-fn blame_json(m: &Model, b: &torchcli::perf::analysis::Blame, total: i64) -> Value {
+fn blame_json(m: &Model, b: &ptcli::perf::analysis::Blame, total: i64) -> Value {
     let (file, line, func) = b.frame.clone().map_or((None, None, None), |(f, l, n)| (Some(f), Some(l), Some(n)));
     json!({
         "key": b.key, "file": file, "line": line, "function": func, "backward": b.backward,
@@ -279,7 +279,7 @@ fn blame_json(m: &Model, b: &torchcli::perf::analysis::Blame, total: i64) -> Val
     })
 }
 
-fn blame_table(out: &Out, m: &Model, rows: &[torchcli::perf::analysis::Blame], total: i64, top: usize) -> Table {
+fn blame_table(out: &Out, m: &Model, rows: &[ptcli::perf::analysis::Blame], total: i64, top: usize) -> Table {
     let ui = &out.ui;
     let mut cols = vec![right("GPU time"), right("share")];
     if ui.tty {
@@ -305,14 +305,14 @@ fn blame_table(out: &Out, m: &Model, rows: &[torchcli::perf::analysis::Blame], t
     t
 }
 
-fn gap_json(m: &Model, device: i64, gp: &torchcli::perf::model::Gap) -> Value {
+fn gap_json(m: &Model, device: i64, gp: &ptcli::perf::model::Gap) -> Value {
     json!({
         "gpu": device, "start_us": us(gp.start), "dur_us": us(gp.end - gp.start),
         "cause": gp.cause.map(|c| json!({"id": c, "name": m.name_of(c), "kind": KIND_LABEL[m.kind[c] as usize], "python": m.user_frame(c, false).map(|f| m.name_of(f).to_owned())})),
     })
 }
 
-fn gap_table(out: &Out, m: &Model, gaps: &[(i64, torchcli::perf::model::Gap)], many: bool) -> Table {
+fn gap_table(out: &Out, m: &Model, gaps: &[(i64, ptcli::perf::model::Gap)], many: bool) -> Table {
     let _ = out;
     let mut cols = vec![right("idle"), right("at")];
     if many {
@@ -508,7 +508,7 @@ pub fn blame(
 
 pub fn gaps(out: &Out, path: &Path, m: &Model, top: usize, min: Option<&str>) -> Result<()> {
     let min = match min {
-        Some(s) => torchcli::perf::format::parse_time(s).ok_or_else(|| anyhow::anyhow!("cannot read the time '{s}'"))?,
+        Some(s) => ptcli::perf::format::parse_time(s).ok_or_else(|| anyhow::anyhow!("cannot read the time '{s}'"))?,
         None => 0,
     };
     let mut all = vec![];
@@ -527,7 +527,7 @@ pub fn gaps(out: &Out, path: &Path, m: &Model, top: usize, min: Option<&str>) ->
             "{}",
             ui.heading(&format!("GPU {d} idle"), &format!("{} of {} · {}", time(*idle), time(m.span), pct(*idle as f64 / m.span as f64)))
         );
-        let rows: Vec<(i64, torchcli::perf::model::Gap)> = gaps.iter().map(|gp| (*d, *gp)).collect();
+        let rows: Vec<(i64, ptcli::perf::model::Gap)> = gaps.iter().map(|gp| (*d, *gp)).collect();
         print!("{}", gap_table(out, m, &rows, false).render(ui, 2));
         println!();
     }

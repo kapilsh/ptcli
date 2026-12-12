@@ -7,10 +7,10 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+use ptcli::mem::decode::decode;
+use ptcli::mem::unpickle::unpickle;
+use ptcli::mem::value::{Arena, Val};
 use serde_json::Value;
-use torchcli::mem::decode::decode;
-use torchcli::mem::unpickle::unpickle;
-use torchcli::mem::value::{Arena, Val};
 
 fn path(f: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mem").join(f)
@@ -128,9 +128,9 @@ fn refuses_a_truncated_file_and_trailing_garbage() {
 
 #[test]
 fn json_and_pickle_of_one_snapshot_read_the_same() {
-    let p = torchcli::mem::snapshot::parse(&std::fs::read(path("snapshot_shape.pickle")).unwrap()).unwrap();
-    let j = torchcli::mem::snapshot::parse(&std::fs::read(path("snapshot_shape.json")).unwrap()).unwrap();
-    assert_eq!(torchcli::mem::dump::dump(&p), torchcli::mem::dump::dump(&j));
+    let p = ptcli::mem::snapshot::parse(&std::fs::read(path("snapshot_shape.pickle")).unwrap()).unwrap();
+    let j = ptcli::mem::snapshot::parse(&std::fs::read(path("snapshot_shape.json")).unwrap()).unwrap();
+    assert_eq!(ptcli::mem::dump::dump(&p), ptcli::mem::dump::dump(&j));
 }
 
 /// Every sample, decoded here and by Python's own pickle module, compared whole.

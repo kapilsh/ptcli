@@ -1,11 +1,11 @@
 [package]
-name = "torchcli"
+name = "ptcli"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "PyTorch profiler traces and CUDA memory snapshots in the terminal: where the time went, what is holding the memory, and why"
 license = "Apache-2.0"
-repository = "https://github.com/kapilsh/torchcli"
+repository = "https://github.com/kapilsh/ptcli"
 
 [dependencies]
 anyhow = "1"

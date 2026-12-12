@@ -2,11 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["perfetto==0.16.0"]
 # ///
-"""Check `torchcli perf` against Perfetto's trace engine, event by event.
+"""Check `ptcli perf` against Perfetto's trace engine, event by event.
 
     cargo build --release && uv run scripts/perf_verify.py TRACE...
 
-(TORCHCLI=path/to/torchcli to check another build.)
+(PTCLI=path/to/ptcli to check another build.)
 
 Perfetto reads the same file with its own code. For every event the name, thread,
 start and length must agree to the nanosecond, what it is nested in must agree,
@@ -41,7 +41,7 @@ def busy(spans):
 
 
 def check(path):
-    exe = os.environ.get("TORCHCLI", os.path.join(os.path.dirname(__file__), "..", "target", "release", "torchcli"))
+    exe = os.environ.get("PTCLI", os.path.join(os.path.dirname(__file__), "..", "target", "release", "ptcli"))
     out = subprocess.run([exe, "perf", "dump", path], capture_output=True, text=True, check=True).stdout.splitlines()
     head, ours = json.loads(out[0]), [json.loads(line) for line in out[1:]]
     with TraceProcessor(trace=path) as tp:

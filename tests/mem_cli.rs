@@ -1,4 +1,4 @@
-//! Every `torchcli mem` command on every fixture, piped and as JSON: it must succeed, print
+//! Every `ptcli mem` command on every fixture, piped and as JSON: it must succeed, print
 //! no escape codes when piped, and its JSON must parse and agree with the model
 //! (which tests/mem_witness.rs and scripts/mem_parity.py hold to torch and memory viz).
 //! Bad input must give a sentence and exit 2, never a panic.
@@ -9,7 +9,7 @@ use std::process::Command;
 use serde_json::Value;
 
 fn exe() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_torchcli"))
+    PathBuf::from(env!("CARGO_BIN_EXE_ptcli"))
 }
 
 fn fixture(f: &str) -> PathBuf {
@@ -90,7 +90,7 @@ fn a_bare_file_is_the_summary() {
 #[test]
 fn the_summary_json_is_the_model() {
     for f in snapshots() {
-        let s = torchcli::mem::load(&f).unwrap();
+        let s = ptcli::mem::load(&f).unwrap();
         let j = json(&["summary", f.to_str().unwrap()]);
         for (d, v) in s.devices.iter().zip(j["views"].as_array().unwrap()) {
             let a = &v["at_snapshot"];
@@ -109,7 +109,7 @@ fn the_summary_json_is_the_model() {
 #[test]
 fn every_device_and_pool_can_be_picked() {
     for f in snapshots() {
-        let s = torchcli::mem::load(&f).unwrap();
+        let s = ptcli::mem::load(&f).unwrap();
         let fs = f.to_str().unwrap();
         for d in &s.devices {
             let dev = d.id.to_string();
@@ -139,7 +139,7 @@ fn every_device_and_pool_can_be_picked() {
 fn show_explains_an_address_and_an_event() {
     let f = fixture("04-oom.pickle");
     let f = f.to_str().unwrap();
-    let s = torchcli::mem::load(std::path::Path::new(f)).unwrap();
+    let s = ptcli::mem::load(std::path::Path::new(f)).unwrap();
     let d = &s.devices[0];
     let b = d.segments.iter().flat_map(|g| &g.blocks).find(|b| b.active).unwrap();
     let inside = format!("{:#x}", b.address + b.size / 2);
@@ -164,7 +164,7 @@ fn history_defaults_to_the_last_oom() {
 fn gzip_zstd_json_and_stdin_read_the_same() {
     let f = fixture("02-training-adam.pickle");
     let raw = std::fs::read(&f).unwrap();
-    let dir = std::env::temp_dir().join(format!("torchcli-mem-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ptcli-mem-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let gz = dir.join("snap.pickle.gz");
     let mut e = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
@@ -192,7 +192,7 @@ fn gzip_zstd_json_and_stdin_read_the_same() {
 
 #[test]
 fn bad_input_is_a_sentence_not_a_panic() {
-    let dir = std::env::temp_dir().join(format!("torchcli-mem-bad-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ptcli-mem-bad-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let cases: &[(&str, &[u8], &str)] = &[
         ("empty.pickle", b"", "empty"),

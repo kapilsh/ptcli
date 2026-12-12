@@ -31,7 +31,7 @@ pub use model::Model;
 pub fn load(path: &Path) -> Result<Model> {
     let bytes = source::read(path)?;
     if source::kind(&bytes) == Some(Kind::Snapshot) {
-        bail!("this is a memory snapshot, not a profiler trace: read it with `torchcli mem`");
+        bail!("this is a memory snapshot, not a profiler trace: read it with `ptcli mem`");
     }
     parse(bytes)
 }
